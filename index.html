@@ -1,0 +1,783 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimeVerse | Cinematic Anime Experience</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-pink': '#ff2a6d',
+                        'neon-cyan': '#05d9e8',
+                        'dark-bg': '#0a0a0f',
+                        'dark-card': '#12121a'
+                    },
+                    fontFamily: {
+                        'heading': ['Orbitron', 'sans-serif'],
+                        'body': ['Poppins', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0a0a0f;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ff2a6d;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #05d9e8;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ff2a6d;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease, background 0.2s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor.hovered {
+            transform: translate(-50%, -50%) scale(1.5);
+            background: rgba(255, 42, 109, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .cursor {
+                display: none;
+            }
+            * {
+                cursor: auto;
+            }
+        }
+
+        /* Preloader */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0f;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid transparent;
+            border-top: 4px solid #ff2a6d;
+            border-right: 4px solid #05d9e8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 20px rgba(255, 42, 109, 0.5);
+        }
+
+        .loader-text {
+            margin-top: 1rem;
+            font-family: 'Orbitron', sans-serif;
+            color: #ff2a6d;
+            letter-spacing: 4px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+            color: white;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff2a6d;
+            clip: rect(24px, 550px, 90px, 0);
+            animation: glitch-anim-1 2.5s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #05d9e8;
+            clip: rect(85px, 550px, 140px, 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip: rect(20px, 9999px, 80px, 0); }
+            20% { clip: rect(90px, 9999px, 100px, 0); }
+            40% { clip: rect(10px, 9999px, 50px, 0); }
+            60% { clip: rect(60px, 9999px, 120px, 0); }
+            80% { clip: rect(30px, 9999px, 70px, 0); }
+            100% { clip: rect(70px, 9999px, 140px, 0); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(65px, 9999px, 100px, 0); }
+            20% { clip: rect(10px, 9999px, 40px, 0); }
+            40% { clip: rect(80px, 9999px, 120px, 0); }
+            60% { clip: rect(30px, 9999px, 60px, 0); }
+            80% { clip: rect(50px, 9999px, 90px, 0); }
+            100% { clip: rect(20px, 9999px, 70px, 0); }
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Neon Glow */
+        .neon-pink-glow {
+            box-shadow: 0 0 10px #ff2a6d, 0 0 20px #ff2a6d, 0 0 40px #ff2a6d;
+        }
+
+        .neon-cyan-glow {
+            box-shadow: 0 0 10px #05d9e8, 0 0 20px #05d9e8, 0 0 40px #05d9e8;
+        }
+
+        /* Card Hover Effect */
+        .anime-card {
+            transition: all 0.3s ease;
+        }
+
+        .anime-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 20px rgba(255, 42, 109, 0.4);
+        }
+
+        .anime-card:hover .card-image {
+            transform: scale(1.05);
+        }
+
+        .anime-card:hover .play-btn {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .card-image {
+            transition: transform 0.3s ease;
+        }
+
+        .play-btn {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+            transition: all 0.3s ease;
+        }
+
+        /* Scroll Down Indicator */
+        .scroll-down {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-menu.active {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Preloader -->
+    <div class="preloader">
+        <div class="loader"></div>
+        <p class="loader-text">LOADING</p>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-50 glass py-4 px-6">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="#" class="text-2xl font-heading font-bold text-neon-pink">ANIME<span class="text-neon-cyan">VERSE</span></a>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex space-x-8">
+                <a href="#home" class="hover:text-neon-pink transition-colors duration-300">Home</a>
+                <a href="#featured" class="hover:text-neon-pink transition-colors duration-300">Featured</a>
+                <a href="#about" class="hover:text-neon-pink transition-colors duration-300">About</a>
+                <a href="#characters" class="hover:text-neon-pink transition-colors duration-300">Characters</a>
+                <a href="#reviews" class="hover:text-neon-pink transition-colors duration-300">Reviews</a>
+            </div>
+
+            <!-- Mobile Hamburger -->
+            <button class="md:hidden text-2xl text-white" id="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu fixed top-0 right-0 h-full w-70% md:w-1/3 glass p-8 md:hidden" id="mobile-menu">
+            <button class="absolute top-4 right-4 text-2xl text-white" id="close-menu-btn">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="flex flex-col space-y-6 mt-12">
+                <a href="#home" class="text-xl hover:text-neon-pink transition-colors duration-300 mobile-link">Home</a>
+                <a href="#featured" class="text-xl hover:text-neon-pink transition-colors duration-300 mobile-link">Featured</a>
+                <a href="#about" class="text-xl hover:text-neon-pink transition-colors duration-300 mobile-link">About</a>
+                <a href="#characters" class="text-xl hover:text-neon-pink transition-colors duration-300 mobile-link">Characters</a>
+                <a href="#reviews" class="text-xl hover:text-neon-pink transition-colors duration-300 mobile-link">Reviews</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" alt="Anime Background" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-b from-dark-bg/80 via-dark-bg/60 to-dark-bg"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-heading font-bold mb-6 glitch" data-text="ENTER THE ANIME VERSE">ENTER THE ANIME VERSE</h1>
+            <p class="text-lg md:text-xl text-gray-300 mb-8 max-w-2xl mx-auto">Immerse yourself in a world of stunning animation, epic stories, and unforgettable characters. Your next anime adventure starts here.</p>
+            <a href="#featured" class="inline-block px-8 py-4 bg-neon-pink text-white font-heading font-semibold rounded-full neon-pink-glow hover:scale-105 transition-transform duration-300">EXPLORE NOW</a>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 scroll-down">
+            <a href="#featured" class="text-white text-2xl">
+                <i class="fas fa-chevron-down"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Featured Anime Section -->
+    <section id="featured" class="py-20 px-4">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-heading font-bold mb-4">FEATURED <span class="text-neon-pink">ANIME</span></h2>
+                <div class="w-24 h-1 bg-neon-cyan mx-auto"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Anime Card 1 -->
+                <div class="anime-card glass rounded-xl overflow-hidden">
+                    <div class="relative overflow-hidden h-80">
+                        <img src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=600&q=80" alt="Anime 1" class="card-image w-full h-full object-cover">
+                        <div class="play-btn absolute top-1/2 left-1/2 w-16 h-16 bg-neon-pink/80 rounded-full flex items-center justify-center">
+                            <i class="fas fa-play text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-xl font-heading font-semibold">Cyber Samurai</h3>
+                            <span class="text-neon-cyan font-semibold">9.2</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Action, Sci-Fi, Adventure</p>
+                        <p class="text-gray-300 text-sm">In a neon-lit future, a rogue samurai fights against a corrupt corporate empire controlling the city.</p>
+                    </div>
+                </div>
+
+                <!-- Anime Card 2 -->
+                <div class="anime-card glass rounded-xl overflow-hidden">
+                    <div class="relative overflow-hidden h-80">
+                        <img src="https://images.unsplash.com/photo-1618336753974-a67a3a2785cd?auto=format&fit=crop&w=600&q=80" alt="Anime 2" class="card-image w-full h-full object-cover">
+                        <div class="play-btn absolute top-1/2 left-1/2 w-16 h-16 bg-neon-pink/80 rounded-full flex items-center justify-center">
+                            <i class="fas fa-play text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-xl font-heading font-semibold">Spirit Chronicles</h3>
+                            <span class="text-neon-cyan font-semibold">8.9</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Fantasy, Adventure, Magic</p>
+                        <p class="text-gray-300 text-sm">A young mage discovers ancient spirit powers that could save the world from an impending darkness.</p>
+                    </div>
+                </div>
+
+                <!-- Anime Card 3 -->
+                <div class="anime-card glass rounded-xl overflow-hidden">
+                    <div class="relative overflow-hidden h-80">
+                        <img src="https://images.unsplash.com/photo-1626899611563-0147841a11f9?auto=format&fit=crop&w=600&q=80" alt="Anime 3" class="card-image w-full h-full object-cover">
+                        <div class="play-btn absolute top-1/2 left-1/2 w-16 h-16 bg-neon-pink/80 rounded-full flex items-center justify-center">
+                            <i class="fas fa-play text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-xl font-heading font-semibold">Mecha Genesis</h3>
+                            <span class="text-neon-cyan font-semibold">9.5</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Mecha, Sci-Fi, Drama</p>
+                        <p class="text-gray-300 text-sm">Humanity's last hope lies in giant mechas piloted by teenagers with unique neural abilities.</p>
+                    </div>
+                </div>
+
+                <!-- Anime Card 4 -->
+                <div class="anime-card glass rounded-xl overflow-hidden">
+                    <div class="relative overflow-hidden h-80">
+                        <img src="https://images.unsplash.com/photo-1612179343583-632a5a04a46b?auto=format&fit=crop&w=600&q=80" alt="Anime 4" class="card-image w-full h-full object-cover">
+                        <div class="play-btn absolute top-1/2 left-1/2 w-16 h-16 bg-neon-pink/80 rounded-full flex items-center justify-center">
+                            <i class="fas fa-play text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-xl font-heading font-semibold">Shadow Ninja</h3>
+                            <span class="text-neon-cyan font-semibold">8.7</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Action, Historical, Thriller</p>
+                        <p class="text-gray-300 text-sm">A orphaned ninja uncovers a conspiracy that threatens the fragile peace of feudal Japan.</p>
+                    </div>
+                </div>
+
+                <!-- Anime Card 5 -->
+                <div class="anime-card glass rounded-xl overflow-hidden">
+                    <div class="relative overflow-hidden h-80">
+                        <img src="https://images.unsplash.com/photo-1605600659908-d6d31410fcb7?auto=format&fit=crop&w=600&q=80" alt="Anime 5" class="card-image w-full h-full object-cover">
+                        <div class="play-btn absolute top-1/2 left-1/2 w-16 h-16 bg-neon-pink/80 rounded-full flex items-center justify-center">
+                            <i class="fas fa-play text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-xl font-heading font-semibold">Celestial Academy</h3>
+                            <span class="text-neon-cyan font-semibold">9.0</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Slice of Life, Comedy, Supernatural</p>
+                        <p class="text-gray-300 text-sm">Students at a hidden academy for celestial beings navigate high school while hiding their divine powers.</p>
+                    </div>
+                </div>
+
+                <!-- Anime Card 6 -->
+                <div class="anime-card glass rounded-xl overflow-hidden">
+                    <div class="relative overflow-hidden h-80">
+                        <img src="https://images.unsplash.com/photo-1613376023733-b0a9e30854d7?auto=format&fit=crop&w=600&q=80" alt="Anime 6" class="card-image w-full h-full object-cover">
+                        <div class="play-btn absolute top-1/2 left-1/2 w-16 h-16 bg-neon-pink/80 rounded-full flex items-center justify-center">
+                            <i class="fas fa-play text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-xl font-heading font-semibold">Dragon's Oath</h3>
+                            <span class="text-neon-cyan font-semibold">9.3</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Fantasy, Adventure, Drama</p>
+                        <p class="text-gray-300 text-sm">The last dragon rider must unite the fractured kingdoms to stop an ancient evil from awakening.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 px-4 bg-dark-card">
+        <div class="container mx-auto">
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <div class="lg:w-1/2">
+                    <h2 class="text-4xl md:text-5xl font-heading font-bold mb-6">ABOUT <span class="text-neon-cyan">ANIMEVERSE</span></h2>
+                    <div class="w-24 h-1 bg-neon-pink mb-8"></div>
+                    <p class="text-gray-300 text-lg mb-6 leading-relaxed">AnimeVerse is your ultimate destination for everything anime. We bring you the latest news, reviews, and streaming access to thousands of anime titles from around the world.</p>
+                    <p class="text-gray-300 text-lg mb-8 leading-relaxed">Our mission is to connect anime fans globally, providing a platform where you can discover new series, discuss your favorite shows, and immerse yourself in the vibrant anime community.</p>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="glass p-4 rounded-lg text-center">
+                            <h4 class="text-3xl font-heading font-bold text-neon-pink">10K+</h4>
+                            <p class="text-gray-400 text-sm">Anime Titles</p>
+                        </div>
+                        <div class="glass p-4 rounded-lg text-center">
+                            <h4 class="text-3xl font-heading font-bold text-neon-cyan">2M+</h4>
+                            <p class="text-gray-400 text-sm">Active Users</p>
+                        </div>
+                        <div class="glass p-4 rounded-lg text-center">
+                            <h4 class="text-3xl font-heading font-bold text-neon-pink">50+</h4>
+                            <p class="text-gray-400 text-sm">Countries</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:w-1/2">
+                    <img src="https://images.unsplash.com/photo-1560972550-2e6e683f03f4?auto=format&fit=crop&w=800&q=80" alt="Anime Character" class="rounded-xl shadow-2xl neon-cyan-glow">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Characters Section -->
+    <section id="characters" class="py-20 px-4">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-heading font-bold mb-4">POPULAR <span class="text-neon-pink">CHARACTERS</span></h2>
+                <div class="w-24 h-1 bg-neon-cyan mx-auto"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Character 1 -->
+                <div class="glass rounded-xl p-6 text-center hover:neon-pink-glow transition-all duration-300">
+                    <div class="w-32 h-32 mx-auto mb-4 rounded-full overflow-hidden border-2 border-neon-pink">
+                        <img src="https://images.unsplash.com/photo-1541562232579-512a93dc4b64?auto=format&fit=crop&w=400&q=80" alt="Character 1" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="text-xl font-heading font-semibold mb-2">Kaito Shadow</h3>
+                    <p class="text-neon-cyan text-sm mb-4">Cyber Samurai</p>
+                    <p class="text-gray-400 text-sm">Master swordsman with enhanced cybernetic reflexes, fighting for justice in Neo-Tokyo.</p>
+                </div>
+
+                <!-- Character 2 -->
+                <div class="glass rounded-xl p-6 text-center hover:neon-cyan-glow transition-all duration-300">
+                    <div class="w-32 h-32 mx-auto mb-4 rounded-full overflow-hidden border-2 border-neon-cyan">
+                        <img src="https://images.unsplash.com/photo-1605806616949-1e87b487bc2a?auto=format&fit=crop&w=400&q=80" alt="Character 2" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="text-xl font-heading font-semibold mb-2">Luna Starweaver</h3>
+                    <p class="text-neon-pink text-sm mb-4">Spirit Chronicles</p>
+                    <p class="text-gray-400 text-sm">A powerful mage who can communicate with ancient spirits, wielding cosmic magic.</p>
+                </div>
+
+                <!-- Character 3 -->
+                <div class="glass rounded-xl p-6 text-center hover:neon-pink-glow transition-all duration-300">
+                    <div class="w-32 h-32 mx-auto mb-4 rounded-full overflow-hidden border-2 border-neon-pink">
+                        <img src="https://images.unsplash.com/photo-1612178531261-2f47d86d0f28?auto=format&fit=crop&w=400&q=80" alt="Character 3" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="text-xl font-heading font-semibold mb-2">Ryuu Tetsu</h3>
+                    <p class="text-neon-cyan text-sm mb-4">Mecha Genesis</p>
+                    <p class="text-gray-400 text-sm">Elite mecha pilot with a rare neural sync rate, leading the defense against alien invaders.</p>
+                </div>
+
+                <!-- Character 4 -->
+                <div class="glass rounded-xl p-6 text-center hover:neon-cyan-glow transition-all duration-300">
+                    <div class="w-32 h-32 mx-auto mb-4 rounded-full overflow-hidden border-2 border-neon-cyan">
+                        <img src="https://images.unsplash.com/photo-1618336753974-a67a3a2785cd?auto=format&fit=crop&w=400&q=80" alt="Character 4" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="text-xl font-heading font-semibold mb-2">Yuki Shadow</h3>
+                    <p class="text-neon-pink text-sm mb-4">Shadow Ninja</p>
+                    <p class="text-gray-400 text-sm">A stealthy ninja from the Shadow Clan, using ancient techniques to uncover hidden secrets.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section id="reviews" class="py-20 px-4 bg-dark-card">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-heading font-bold mb-4">FAN <span class="text-neon-cyan">REVIEWS</span></h2>
+                <div class="w-24 h-1 bg-neon-pink mx-auto"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Review 1 -->
+                <div class="glass p-6 rounded-xl">
+                    <div class="flex items-center mb-4">
+                        <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80" alt="User 1" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold">Takeshi M.</h4>
+                            <div class="flex text-neon-pink text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-300">"AnimeVerse is a game changer! The selection is incredible, the streaming quality is top-notch, and the community is so welcoming. I've discovered so many new favorites here."</p>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="glass p-6 rounded-xl">
+                    <div class="flex items-center mb-4">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" alt="User 2" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold">Sakura L.</h4>
+                            <div class="flex text-neon-pink text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-300">"I love the curated recommendations! It's like having a personal anime curator. The interface is beautiful and so easy to use. Highly recommend to all anime fans!"</p>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="glass p-6 rounded-xl">
+                    <div class="flex items-center mb-4">
+                        <img src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=100&q=80" alt="User 3" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold">Kenji R.</h4>
+                            <div class="flex text-neon-pink text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-300">"The best anime streaming platform I've ever used. The neon theme is so cool, the animations are smooth, and there's zero buffering. It's my go-to for all anime content."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter Section -->
+    <section class="py-20 px-4">
+        <div class="container mx-auto max-w-4xl">
+            <div class="glass rounded-2xl p-8 md:p-12 text-center">
+                <h2 class="text-3xl md:text-4xl font-heading font-bold mb-4">STAY <span class="text-neon-pink">UPDATED</span></h2>
+                <p class="text-gray-300 mb-8 max-w-2xl mx-auto">Subscribe to our newsletter to get the latest anime news, release updates, and exclusive content delivered straight to your inbox.</p>
+                <form class="flex flex-col sm:flex-row gap-4 max-w-xl mx-auto">
+                    <input type="email" placeholder="Enter your email" class="flex-1 px-6 py-4 bg-dark-bg border border-gray-700 rounded-full text-white focus:outline-none focus:border-neon-cyan transition-colors duration-300">
+                    <button type="submit" class="px-8 py-4 bg-neon-pink text-white font-heading font-semibold rounded-full neon-pink-glow hover:scale-105 transition-transform duration-300">SUBSCRIBE</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark-card py-12 px-4">
+        <div class="container mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8">
+                <div class="mb-6 md:mb-0">
+                    <a href="#" class="text-3xl font-heading font-bold text-neon-pink">ANIME<span class="text-neon-cyan">VERSE</span></a>
+                    <p class="text-gray-400 mt-2">Your ultimate anime destination</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-neon-pink transition-colors duration-300 text-xl"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-neon-pink transition-colors duration-300 text-xl"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-neon-pink transition-colors duration-300 text-xl"><i class="fab fa-discord"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-neon-pink transition-colors duration-300 text-xl"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center">
+                <p class="text-gray-400 text-sm">&copy; 2024 AnimeVerse. All rights reserved. Designed with <i class="fas fa-heart text-neon-pink"></i> for anime fans.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 w-12 h-12 bg-neon-pink rounded-full flex items-center justify-center text-white shadow-lg opacity-0 invisible transition-all duration-300 hover:scale-110 neon-pink-glow">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- GSAP Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+    <script>
+        // Register ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Preloader
+        window.addEventListener('load', () => {
+            gsap.to('.preloader', {
+                opacity: 0,
+                duration: 0.8,
+                onComplete: () => {
+                    document.querySelector('.preloader').style.display = 'none';
+                }
+            });
+        });
+
+        // Custom Cursor
+        const cursor = document.querySelector('.cursor');
+        const clickables = document.querySelectorAll('a, button, input, .anime-card');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        clickables.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+        });
+
+        // Mobile Menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeMenuBtn = document.getElementById('close-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('active');
+        });
+
+        closeMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+            });
+        });
+
+        // Scroll Animations
+        gsap.utils.toArray('.anime-card').forEach((card, i) => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: 'top 80%',
+                    toggleActions: 'play none none reverse'
+                },
+                opacity: 0,
+                y: 50,
+                duration: 0.8,
+                delay: i * 0.1
+            });
+        });
+
+        gsap.from('#about .flex', {
+            scrollTrigger: {
+                trigger: '#about',
+                start: 'top 70%',
+                toggleActions: 'play none none reverse'
+            },
+            opacity: 0,
+            x: -50,
+            duration: 1
+        });
+
+        gsap.from('#about img', {
+            scrollTrigger: {
+                trigger: '#about',
+                start: 'top 70%',
+                toggleActions: 'play none none reverse'
+            },
+            opacity: 0,
+            x: 50,
+            duration: 1
+        });
+
+        gsap.utils.toArray('#characters .glass').forEach((char, i) => {
+            gsap.from(char, {
+                scrollTrigger: {
+                    trigger: char,
+                    start: 'top 85%',
+                    toggleActions: 'play none none reverse'
+                },
+                opacity: 0,
+                y: 30,
+                duration: 0.6,
+                delay: i * 0.1
+            });
+        });
+
+        gsap.utils.toArray('#reviews .glass').forEach((review, i) => {
+            gsap.from(review, {
+                scrollTrigger: {
+                    trigger: review,
+                    start: 'top 85%',
+                    toggleActions: 'play none none reverse'
+                },
+                opacity: 0,
+                y: 30,
+                duration: 0.6,
+                delay: i * 0.1
+            });
+        });
+
+        gsap.from('.newsletter', {
+            scrollTrigger: {
+                trigger: '.newsletter',
+                start: 'top 80%',
+                toggleActions: 'play none none reverse'
+            },
+            opacity: 0,
+            scale: 0.9,
+            duration: 0.8
+        });
+
+        // Back to Top Button
+        const backToTopBtn = document.getElementById('back-to-top');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 500) {
+                backToTopBtn.classList.remove('opacity-0', 'invisible');
+            } else {
+                backToTopBtn.classList.add('opacity-0', 'invisible');
+            }
+        });
+
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Parallax Effect for Hero Background
+        window.addEventListener('scroll', () => {
+            const scrolled = window.scrollY;
+            const heroBg = document.querySelector('#home img');
+            heroBg.style.transform = `translateY(${scrolled * 0.5}px)`;
+        });
+    </script>
+</body>
+</html>
